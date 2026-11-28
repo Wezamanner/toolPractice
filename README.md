@@ -13,20 +13,20 @@ A modern, responsive multi-page tech e-commerce storefront built with **React 19
    - Value proposition strip (Free shipping, 30-day returns, 2-year warranty, Real human support).
    - Interactive category cards (*All tech, Audio, Wearables, Cameras, Accessories*).
    - **Everyday Favorites** product carousel/grid and promotional speaker banner (*"Take the good vibes with you."*).
-   - Newsletter subscription section and multi-column footer[cite: 3].
+   - Newsletter subscription section and multi-column footer.
 
 2. **Shop All / Catalog Page**
-   - Sidebar filtering by **Category**, **Price Range** slider, and **Availability** (*In stock only*)[cite: 3].
-   - Sort dropdown (*Sort by: Featured*) and responsive 3-column product grid with wishlist toggles and status badges (`POPULAR`, `NEW`)[cite: 3].
+   - Sidebar filtering by **Category**, **Price Range** slider, and **Availability** (*In stock only*).
+   - Sort dropdown (*Sort by: Featured*) and responsive 3-column product grid with wishlist toggles and status badges (`POPULAR`, `NEW`).
 
 3. **Product Detail Page (PDP)**
-   - Breadcrumb navigation and interactive product gallery with thumbnail switcher[cite: 3].
-   - Star ratings, review count, color variant selector, and quantity stepper[cite: 3].
-   - Dual CTAs (**Add to bag** and **Buy it now**), delivery/return highlights, and feature breakdown cards (*"Made for your everyday."*)[cite: 3].
+   - Breadcrumb navigation and interactive product gallery with thumbnail switcher.
+   - Star ratings, review count, color variant selector, and quantity stepper.
+   - Dual CTAs (**Add to bag** and **Buy it now**), delivery/return highlights, and feature breakdown cards (*"Made for your everyday."*).
 
 4. **Shopping Bag / Cart Page**
-   - Itemized cart list with quantity controls, item removal, and subtotal calculation per item[cite: 3].
-   - Sticky **Order Summary** panel with promo code input, free shipping indicator, tax breakdown, and **Checkout** action[cite: 3].
+   - Itemized cart list with quantity controls, item removal, and subtotal calculation per item[.
+   - Sticky **Order Summary** panel with promo code input, free shipping indicator, tax breakdown, and **Checkout** action.
 
 ---
 
