@@ -1,141 +1,168 @@
 export const PRODUCTS_STORAGE_KEY = 'volt_admin_products';
 
 export const PRODUCT_CATEGORIES = [
+  'Electronics',
+  'Fashion',
+  'Home',
+  'Sports',
   'Audio',
   'Wearables',
-  'Cameras',
-  'Keyboards',
   'Accessories',
 ];
 
 export const initialProducts = [
   {
     id: 1,
-    sku: 'VLT-AUD-001',
-    name: 'Soniq Pro',
+    sku: 'VLT-ELC-001',
+    name: 'Wireless Bluetooth Headphones',
     description:
-      'Flagship wireless active noise-cancelling headphones with 40-hour battery life and spatial audio.',
-    price: 249.0,
-    category: 'Audio',
-    stock: 24,
-    badge: 'POPULAR',
-    featured: true,
-    rating: 4.9,
+      'Premium noise-cancelling headphones with 30-hour battery life',
+    price: 89.99,
+    category: 'Electronics',
     image:
       'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=400&fit=crop',
+    rating: 4.5,
+    stock: 15,
+    badge: 'POPULAR',
+    featured: true,
     updatedAt: '2026-12-08',
   },
   {
     id: 2,
-    sku: 'VLT-AUD-002',
-    name: 'Air Mini',
-    description:
-      'Compact true wireless earbuds with adaptive transparency mode and pocketable USB-C charging case.',
-    price: 89.0,
-    category: 'Audio',
-    stock: 42,
+    sku: 'VLT-ELC-002',
+    name: 'Smart Watch Series 5',
+    description: 'Fitness tracker with heart rate monitor and GPS',
+    price: 199.99,
+    category: 'Electronics',
+    image:
+      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop',
+    rating: 4.3,
+    stock: 6,
     badge: 'NEW',
     featured: true,
-    rating: 4.7,
-    image:
-      'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=400&h=400&fit=crop',
     updatedAt: '2026-12-10',
   },
   {
     id: 3,
-    sku: 'VLT-WRB-003',
-    name: 'Pulse Watch',
+    sku: 'VLT-FSH-003',
+    name: 'Classic Leather Backpack',
     description:
-      'AMOLED smart fitness watch with dual-band GPS, continuous heart-rate tracking, and 7-day battery.',
-    price: 179.0,
-    category: 'Wearables',
-    stock: 6,
-    badge: 'NEW',
-    featured: true,
-    rating: 4.8,
+      'Durable water-resistant backpack with laptop compartment',
+    price: 59.99,
+    category: 'Fashion',
     image:
-      'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400&h=400&fit=crop',
-    updatedAt: '2026-12-11',
+      'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&h=400&fit=crop',
+    rating: 4.7,
+    stock: 20,
+    badge: '',
+    featured: false,
+    updatedAt: '2026-12-06',
   },
   {
     id: 4,
-    sku: 'VLT-AUD-004',
-    name: 'Boom Go',
+    sku: 'VLT-FSH-004',
+    name: 'Organic Cotton T-Shirt',
     description:
-      'IP67 waterproof portable Bluetooth speaker engineered for rich 360-degree outdoor sound.',
-    price: 69.0,
-    category: 'Audio',
-    stock: 19,
-    badge: 'POPULAR',
-    featured: true,
-    rating: 4.6,
+      'Comfortable 100% organic cotton t-shirt in various colors',
+    price: 24.99,
+    category: 'Fashion',
     image:
-      'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop',
+    rating: 4.2,
+    stock: 30,
+    badge: '',
+    featured: false,
     updatedAt: '2026-12-05',
   },
   {
     id: 5,
-    sku: 'VLT-KEY-005',
-    name: 'Type One',
-    description:
-      'Hot-swappable wireless 75% mechanical keyboard with machined aluminum frame and tactile switches.',
-    price: 159.0,
-    category: 'Keyboards',
-    stock: 4,
-    badge: 'NEW',
-    featured: false,
-    rating: 4.8,
+    sku: 'VLT-HOM-005',
+    name: 'Coffee Maker Deluxe',
+    description: 'Programmable coffee maker with thermal carafe',
+    price: 79.99,
+    category: 'Home',
     image:
-      'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400&h=400&fit=crop',
+      'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&h=400&fit=crop',
+    rating: 4.6,
+    stock: 12,
+    badge: 'POPULAR',
+    featured: true,
     updatedAt: '2026-12-09',
   },
   {
     id: 6,
-    sku: 'VLT-CAM-006',
-    name: 'Focus Mini',
-    description:
-      'Pocketable 24MP mirrorless travel camera with fast hybrid autofocus and 4K60 video capture.',
-    price: 389.0,
-    category: 'Cameras',
-    stock: 0,
+    sku: 'VLT-SPT-006',
+    name: 'Yoga Mat Premium',
+    description: 'Non-slip eco-friendly yoga mat with carrying strap',
+    price: 34.99,
+    category: 'Sports',
+    image:
+      'https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=400&h=400&fit=crop',
+    rating: 4.4,
+    stock: 25,
     badge: '',
     featured: false,
-    rating: 4.9,
-    image:
-      'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=400&h=400&fit=crop',
     updatedAt: '2026-12-04',
   },
   {
     id: 7,
-    sku: 'VLT-ACC-007',
-    name: 'Volt Dock 65W',
-    description:
-      'GaN fast-charging desktop hub with 3 USB-C PD ports and braided magnetic cable.',
-    price: 54.0,
-    category: 'Accessories',
-    stock: 31,
-    badge: '',
-    featured: false,
-    rating: 4.5,
+    sku: 'VLT-ELC-007',
+    name: 'Wireless Gaming Mouse',
+    description: 'Ergonomic gaming mouse with RGB lighting',
+    price: 49.99,
+    category: 'Electronics',
     image:
-      'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=400&h=400&fit=crop',
-    updatedAt: '2026-12-02',
+      'https://images.unsplash.com/photo-1527814050087-3793815479db?w=400&h=400&fit=crop',
+    rating: 4.1,
+    stock: 4,
+    badge: 'NEW',
+    featured: false,
+    updatedAt: '2026-12-11',
   },
   {
     id: 8,
-    sku: 'VLT-ACC-008',
-    name: 'Nomad Desk Mat',
-    description:
-      'Water-repellent merino wool & vegan leather desk pad built for clean everyday workspaces.',
-    price: 39.0,
-    category: 'Accessories',
+    sku: 'VLT-HOM-008',
+    name: 'Desk Lamp with Wireless Charger',
+    description: 'LED desk lamp with built-in wireless charging pad',
+    price: 44.99,
+    category: 'Home',
+    image:
+      'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=400&h=400&fit=crop',
+    rating: 4.8,
+    stock: 0,
+    badge: '',
+    featured: true,
+    updatedAt: '2026-12-07',
+  },
+  {
+    id: 9,
+    sku: 'VLT-SPT-009',
+    name: 'Running Shoes',
+    description: 'Lightweight running shoes with cushioned soles',
+    price: 89.99,
+    category: 'Sports',
+    image:
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400&h=400&fit=crop',
+    rating: 4.5,
+    stock: 22,
+    badge: '',
+    featured: false,
+    updatedAt: '2026-12-03',
+  },
+  {
+    id: 10,
+    sku: 'VLT-ELC-010',
+    name: 'Portable Power Bank',
+    description: '20000mAh power bank with fast charging',
+    price: 39.99,
+    category: 'Electronics',
+    image:
+      'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=400&fit=crop',
+    rating: 4.0,
     stock: 5,
     badge: '',
     featured: false,
-    rating: 4.4,
-    image:
-      'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=400&h=400&fit=crop',
-    updatedAt: '2026-12-01',
+    updatedAt: '2026-12-02',
   },
 ];
 
@@ -173,5 +200,36 @@ export function getStockStatus(stock) {
   if (stock <= 7) return 'Low Stock';
   return 'In Stock';
 }
+
+// Storefront helper exports (used by Home, Products, and ProductDetails)
+export const getAllProducts = () => {
+  return getStoredProducts();
+};
+
+export const getFeaturedProducts = () => {
+  return getStoredProducts().filter((product) => product.featured);
+};
+
+export const getProductsByCategory = (category) => {
+  return getStoredProducts().filter((product) => product.category === category);
+};
+
+export const getProductById = (id) => {
+  return getStoredProducts().find((product) => product.id === id);
+};
+
+export const searchProducts = (query) => {
+  const searchTerm = query.toLowerCase();
+  return getStoredProducts().filter(
+    (product) =>
+      product.name.toLowerCase().includes(searchTerm) ||
+      product.description.toLowerCase().includes(searchTerm) ||
+      product.category.toLowerCase().includes(searchTerm)
+  );
+};
+
+export const getAllCategories = () => {
+  return [...new Set(getStoredProducts().map((product) => product.category))];
+};
 
 export default initialProducts;
