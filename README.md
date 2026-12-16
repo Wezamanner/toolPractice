@@ -22,7 +22,7 @@ npm run preview
 # 5. Run ESLint to check code quality
 npm run lint
 
-
+```
 
 # volt. — E-Commerce Storefront UI
 
