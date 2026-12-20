@@ -22,12 +22,13 @@ npm run preview
 # 5. Run ESLint to check code quality
 npm run lint
 
-
+```
 
 # volt. — E-Commerce Storefront UI
 
 ## UI Design Preview
 ![volt. E-Commerce UI Preview](./src/assets/image.png)
+
 A modern, responsive multi-page tech e-commerce storefront built with **React 19** and **Vite**. The interface implements a clean high-contrast design featuring deep navy (`#0D1520`), crisp white surfaces, and electric lime (`#C6F832`) accents across four core shopping views.
 
 ---

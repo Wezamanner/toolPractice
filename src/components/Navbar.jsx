@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { getCurrentUser, getInitials } from '../data/users';
 
 const Navbar = () => {
   const [cartCount, setCartCount] = useState(0);
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
 
@@ -14,21 +16,29 @@ const Navbar = () => {
       setCartCount(totalItems);
     };
 
+    const syncUser = () => {
+      setCurrentUser(getCurrentUser());
+    };
+
     updateCartCount();
+    syncUser();
     
-    // Listen for storage changes (in case cart is updated from other tabs)
+    // Listen for storage changes (in case cart or user is updated from other tabs)
     const handleStorageChange = () => {
       updateCartCount();
+      syncUser();
     };
 
     window.addEventListener('storage', handleStorageChange);
     
-    // Custom event for cart updates within same tab
+    // Custom events for updates within same tab
     window.addEventListener('cartUpdated', updateCartCount);
+    window.addEventListener('userUpdated', syncUser);
 
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('cartUpdated', updateCartCount);
+      window.removeEventListener('userUpdated', syncUser);
     };
   }, []);
 
@@ -38,11 +48,6 @@ const Navbar = () => {
       navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
       setSearchQuery('');
     }
-  };
-
-  const triggerCartUpdate = () => {
-    const event = new Event('cartUpdated');
-    window.dispatchEvent(event);
   };
 
   return (
@@ -110,8 +115,23 @@ const Navbar = () => {
             🔍
           </button>
           
-          <Link to="/profile" className="action-btn" title="Profile">
-            👤
+          <Link
+            to={currentUser ? '/profile' : '/login'}
+            className="action-btn navbar-user-pill"
+            title={currentUser ? `${currentUser.name} — Profile` : 'Sign In'}
+          >
+            {currentUser ? (
+              <>
+                <span className="navbar-user-avatar">
+                  {getInitials(currentUser.name)}
+                </span>
+                <span className="navbar-user-name">
+                  {currentUser.name.split(' ')[0]}
+                </span>
+              </>
+            ) : (
+              <span>Sign In</span>
+            )}
           </Link>
           
           <Link to="/cart" className="action-btn cart-btn" title="Cart">
@@ -163,9 +183,17 @@ const Navbar = () => {
         <Link to="/contact" className="mobile-nav-link">
           Contact
         </Link>
-        <Link to="/profile" className="mobile-nav-link">
-          Profile
+        <Link
+          to={currentUser ? '/profile' : '/login'}
+          className="mobile-nav-link"
+        >
+          {currentUser ? `Profile (${currentUser.name})` : 'Sign In'}
         </Link>
+        {currentUser && (
+          <Link to="/orders" className="mobile-nav-link">
+            Order History
+          </Link>
+        )}
         <Link to="/cart" className="mobile-nav-link cart-link">
           Cart {cartCount > 0 && `(${cartCount})`}
         </Link>
