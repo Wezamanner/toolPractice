@@ -1,11 +1,42 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getCurrentUser, getInitials } from '../data/users';
+
+const SearchIcon = () => (
+  <svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="11" cy="11" r="7.5" />
+    <line x1="20" y1="20" x2="16.35" y2="16.35" />
+  </svg>
+);
+
+const VoltMark = () => (
+  <span className="volt-logo-badge" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M13.5 2L4 14h6.8l-1.3 8L20 10h-6.8L13.5 2z" />
+    </svg>
+  </span>
+);
 
 const Navbar = () => {
   const [cartCount, setCartCount] = useState(0);
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [searchQuery, setSearchQuery] = useState('');
+  const searchInputRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -55,8 +86,11 @@ const Navbar = () => {
       <div className="navbar-container">
         {/* Logo */}
         <div className="navbar-logo">
-          <Link to="/" className="logo-link">
-            <span className="logo-text">E-Commerce Store</span>
+          <Link to="/" className="logo-link" aria-label="volt. Home">
+            <VoltMark />
+            <span className="logo-text">
+              volt<span className="logo-dot">.</span>
+            </span>
           </Link>
         </div>
 
@@ -64,14 +98,21 @@ const Navbar = () => {
         <div className="navbar-search">
           <form onSubmit={handleSearch} className="search-form">
             <input
-              type="text"
-              placeholder="Search products..."
+              ref={searchInputRef}
+              type="search"
+              placeholder="Search audio, wearables, gear..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"
+              aria-label="Search products"
             />
-            <button type="submit" className="search-button">
-              🔍
+            <button
+              type="submit"
+              className="search-button"
+              aria-label="Submit search"
+              title="Search"
+            >
+              <SearchIcon />
             </button>
           </form>
         </div>
@@ -111,8 +152,20 @@ const Navbar = () => {
 
         {/* User Actions */}
         <div className="navbar-actions">
-          <button className="action-btn" title="Search">
-            🔍
+          <button
+            type="button"
+            className="action-btn action-search-btn"
+            title="Focus search"
+            aria-label="Search products"
+            onClick={() => {
+              if (searchInputRef.current) {
+                searchInputRef.current.focus();
+              } else {
+                navigate('/products');
+              }
+            }}
+          >
+            <SearchIcon />
           </button>
           
           <Link
