@@ -1,10 +1,13 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { getStoredUsers, setCurrentUser } from '../../data/users';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { getCurrentUser, getStoredUsers, setCurrentUser } from '../../data/users';
 import './profile.css';
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTarget = location.state?.from || '/profile';
+  const activeUser = getCurrentUser();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
@@ -62,9 +65,9 @@ function Login() {
     setCurrentUser(matchedUser);
     setStatusMessage({
       type: 'success',
-      text: `Welcome back, ${matchedUser.name}. Redirecting to your profile...`,
+      text: `Welcome back, ${matchedUser.name}. Redirecting...`,
     });
-    navigate('/profile');
+    navigate(redirectTarget, { replace: true });
   };
 
   const handleDemoFill = () => {
@@ -124,6 +127,21 @@ function Login() {
             <h1 id="login-heading">Sign in</h1>
             <p>Enter your credentials to access your Volt profile.</p>
           </div>
+
+          {activeUser && (
+            <div
+              className="volt-alert volt-alert--info"
+              role="status"
+              style={{ marginBottom: '1rem' }}
+            >
+              <span>
+                Signed in as <strong>{activeUser.name}</strong>.
+              </span>
+              <Link to="/profile" className="volt-text-link">
+                Go to Profile
+              </Link>
+            </div>
+          )}
 
           {statusMessage && (
             <div

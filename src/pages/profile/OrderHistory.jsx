@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getCurrentUser, getUserOrders } from '../../data/users';
+import { Link, Navigate } from 'react-router-dom';
+import {
+  cancelUserOrder,
+  getCurrentUser,
+  getUserOrders,
+} from '../../data/users';
 import './profile.css';
 
 const STATUS_FILTERS = [
@@ -20,12 +24,23 @@ function formatCurrency(amount) {
 
 function OrderHistory() {
   const [user] = useState(() => getCurrentUser());
-  const [orders] = useState(() => getUserOrders(user?.email));
+  const [orders, setOrders] = useState(() =>
+    user ? getUserOrders(user.email) : []
+  );
   const [statusFilter, setStatusFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedOrderId, setExpandedOrderId] = useState(() =>
     orders[0] ? orders[0].id : null
   );
+
+  if (!user) {
+    return <Navigate to="/login" state={{ from: '/orders' }} replace />;
+  }
+
+  const handleCancelOrder = (orderId) => {
+    const updatedOrders = cancelUserOrder(orderId, user.email);
+    setOrders(updatedOrders);
+  };
 
   const filteredOrders = orders.filter((order) => {
     const matchesStatus =
@@ -212,13 +227,24 @@ function OrderHistory() {
                       Ship to: <strong>{order.shippingAddress}</strong> •{' '}
                       {order.paymentMethod}
                     </div>
-                    <button
-                      type="button"
-                      className="volt-profile-btn volt-profile-btn--secondary volt-profile-btn--sm"
-                      onClick={() => toggleDetails(order.id)}
-                    >
-                      {isExpanded ? 'Hide Tracking' : 'Track & Details'}
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                      {order.status === 'Pending' && (
+                        <button
+                          type="button"
+                          className="volt-profile-btn volt-profile-btn--danger volt-profile-btn--sm"
+                          onClick={() => handleCancelOrder(order.id)}
+                        >
+                          Cancel Order
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="volt-profile-btn volt-profile-btn--secondary volt-profile-btn--sm"
+                        onClick={() => toggleDetails(order.id)}
+                      >
+                        {isExpanded ? 'Hide Tracking' : 'Track & Details'}
+                      </button>
+                    </div>
                   </div>
 
                   {isExpanded && (

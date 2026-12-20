@@ -1,6 +1,7 @@
+import { getStoredOrders, saveStoredOrders } from './orders';
+
 export const USERS_STORAGE_KEY = 'volt_admin_users';
 export const CURRENT_USER_STORAGE_KEY = 'volt_current_user';
-export const USER_ORDERS_STORAGE_KEY = 'volt_user_orders';
 
 export const initialUsers = [
   {
@@ -118,112 +119,65 @@ export const initialUsers = [
       },
     ],
   },
+  {
+    id: 'USR-05',
+    name: 'Yonas Girma',
+    email: 'yonas.g@example.com',
+    password: 'Password123!',
+    role: 'Customer',
+    phone: '+251 915 410 220',
+    joinedAt: '2026-12-04',
+    ordersCount: 5,
+    status: 'Active',
+    membershipTier: 'Volt Plus',
+    newsletterOptIn: true,
+    addresses: [
+      {
+        id: 'ADDR-06',
+        label: 'Home',
+        recipient: 'Yonas Girma',
+        street: '205 CMC Square',
+        city: 'Addis Ababa',
+        region: 'Addis Ababa',
+        postalCode: '1000',
+        country: 'Ethiopia',
+        isDefault: true,
+      },
+    ],
+  },
+  {
+    id: 'USR-06',
+    name: 'Sara Mekonnen',
+    email: 'sara.m@example.com',
+    password: 'Password123!',
+    role: 'Customer',
+    phone: '+251 916 704 115',
+    joinedAt: '2026-12-06',
+    ordersCount: 1,
+    status: 'Active',
+    membershipTier: 'Member',
+    newsletterOptIn: false,
+    addresses: [
+      {
+        id: 'ADDR-07',
+        label: 'Home',
+        recipient: 'Sara Mekonnen',
+        street: '74 Sarbet Blvd',
+        city: 'Addis Ababa',
+        region: 'Addis Ababa',
+        postalCode: '1000',
+        country: 'Ethiopia',
+        isDefault: true,
+      },
+    ],
+  },
 ];
 
-export const sampleUserOrders = [
-  {
-    id: 'VLT-1048',
-    userEmail: 'amira.hassan@example.com',
-    date: '2026-12-12',
-    status: 'Pending',
-    paymentMethod: 'Visa •••• 4242',
-    shippingAddress: '412 Bole Road, Suite 4B, Addis Ababa',
-    trackingCode: 'VLT-TRK-9048',
-    estimatedDelivery: '2026-12-18',
-    items: [
-      {
-        productId: 1,
-        name: 'Soniq Pro',
-        variant: 'Graphite Black',
-        qty: 1,
-        price: 249.0,
-      },
-      {
-        productId: 7,
-        name: 'Volt Dock 65W',
-        variant: 'Matte Navy',
-        qty: 1,
-        price: 54.0,
-      },
-    ],
-    subtotal: 303.0,
-    shippingFee: 0,
-    total: 303.0,
-  },
-  {
-    id: 'VLT-1039',
-    userEmail: 'amira.hassan@example.com',
-    date: '2026-12-06',
-    status: 'Shipped',
-    paymentMethod: 'Visa •••• 4242',
-    shippingAddress: '412 Bole Road, Suite 4B, Addis Ababa',
-    trackingCode: 'VLT-TRK-8821',
-    estimatedDelivery: '2026-12-15',
-    items: [
-      {
-        productId: 2,
-        name: 'Air Mini',
-        variant: 'Chalk White',
-        qty: 1,
-        price: 89.0,
-      },
-      {
-        productId: 8,
-        name: 'Nomad Desk Mat',
-        variant: 'Slate',
-        qty: 1,
-        price: 39.0,
-      },
-    ],
-    subtotal: 128.0,
-    shippingFee: 0,
-    total: 128.0,
-  },
-  {
-    id: 'VLT-1024',
-    userEmail: 'amira.hassan@example.com',
-    date: '2026-11-29',
-    status: 'Delivered',
-    paymentMethod: 'Apple Pay',
-    shippingAddress: '22 Kazanchis Business District, Addis Ababa',
-    trackingCode: 'VLT-TRK-7712',
-    estimatedDelivery: '2026-12-03',
-    items: [
-      {
-        productId: 3,
-        name: 'Pulse Watch',
-        variant: 'Midnight Navy',
-        qty: 1,
-        price: 179.0,
-      },
-    ],
-    subtotal: 179.0,
-    shippingFee: 0,
-    total: 179.0,
-  },
-  {
-    id: 'VLT-1011',
-    userEmail: 'amira.hassan@example.com',
-    date: '2026-11-18',
-    status: 'Cancelled',
-    paymentMethod: 'Visa •••• 4242',
-    shippingAddress: '412 Bole Road, Suite 4B, Addis Ababa',
-    trackingCode: '—',
-    estimatedDelivery: 'Cancelled',
-    items: [
-      {
-        productId: 5,
-        name: 'Type One',
-        variant: 'Lime Keycaps',
-        qty: 1,
-        price: 159.0,
-      },
-    ],
-    subtotal: 159.0,
-    shippingFee: 0,
-    total: 159.0,
-  },
-];
+export function notifyUserUpdated() {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('userUpdated'));
+  }
+}
 
 export function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -242,7 +196,7 @@ export function getStoredUsers() {
       }
     }
   } catch {
-    // Fallback to initialUsers
+    // Fallback to initial users
   }
 
   try {
@@ -263,12 +217,9 @@ export function getCurrentUser() {
       }
     }
   } catch {
-    // Fallback to default customer preview
+    // Ignore parse errors
   }
-
-  // Default to the primary sample customer so Profile & OrderHistory render cleanly in Week 2
-  const defaultCustomer = initialUsers[1];
-  return defaultCustomer;
+  return null;
 }
 
 export function setCurrentUser(user) {
@@ -277,7 +228,17 @@ export function setCurrentUser(user) {
   } catch {
     // Ignore storage errors
   }
+  notifyUserUpdated();
   return user;
+}
+
+export function clearCurrentUser() {
+  try {
+    localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
+  } catch {
+    // Ignore storage errors
+  }
+  notifyUserUpdated();
 }
 
 export function updateStoredUser(updatedUser) {
@@ -294,6 +255,7 @@ export function updateStoredUser(updatedUser) {
   } catch {
     // Ignore storage errors
   }
+  notifyUserUpdated();
   return updatedUser;
 }
 
@@ -329,32 +291,46 @@ export function registerStoredUser({ name, email, phone, password }) {
   } catch {
     // Ignore storage errors
   }
+  notifyUserUpdated();
   return { user: newUser };
 }
 
 export function getUserOrders(userEmail) {
-  let orders = sampleUserOrders;
-  try {
-    const raw = localStorage.getItem(USER_ORDERS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        orders = parsed;
-      }
-    } else {
-      localStorage.setItem(
-        USER_ORDERS_STORAGE_KEY,
-        JSON.stringify(sampleUserOrders)
-      );
-    }
-  } catch {
-    // Use sampleUserOrders fallback
-  }
+  const allOrders = getStoredOrders();
+  const normalized = userEmail ? userEmail.trim().toLowerCase() : '';
+  const filtered = normalized
+    ? allOrders.filter((order) => {
+        const email = order.customerEmail || order.userEmail || '';
+        return email.toLowerCase() === normalized;
+      })
+    : allOrders;
 
-  if (!userEmail) return orders;
-  return orders.filter(
-    (order) => order.userEmail.toLowerCase() === userEmail.toLowerCase()
+  return filtered.map((order) => ({
+    ...order,
+    trackingCode:
+      order.trackingCode ||
+      (order.status === 'Cancelled'
+        ? '—'
+        : `VLT-TRK-${String(order.id).replace(/\D/g, '') || '1000'}`),
+    estimatedDelivery:
+      order.estimatedDelivery ||
+      (order.status === 'Cancelled'
+        ? 'Cancelled'
+        : order.status === 'Delivered'
+          ? order.date
+          : '3–5 business days'),
+  }));
+}
+
+export function cancelUserOrder(orderId, userEmail) {
+  const allOrders = getStoredOrders();
+  const nextOrders = allOrders.map((order) =>
+    order.id === orderId && order.status === 'Pending'
+      ? { ...order, status: 'Cancelled' }
+      : order
   );
+  saveStoredOrders(nextOrders);
+  return getUserOrders(userEmail);
 }
 
 export default initialUsers;

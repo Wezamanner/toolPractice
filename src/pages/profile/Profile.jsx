@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
-  CURRENT_USER_STORAGE_KEY,
+  clearCurrentUser,
   getCurrentUser,
   getInitials,
   getUserOrders,
@@ -27,10 +27,10 @@ function Profile() {
 
   // Personal info form state
   const [profileForm, setProfileForm] = useState(() => ({
-    name: user.name || '',
-    email: user.email || '',
-    phone: user.phone || '',
-    newsletterOptIn: Boolean(user.newsletterOptIn),
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    newsletterOptIn: Boolean(user?.newsletterOptIn),
   }));
   const [profileErrors, setProfileErrors] = useState({});
 
@@ -38,7 +38,7 @@ function Profile() {
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [addressForm, setAddressForm] = useState(() => ({
     ...EMPTY_ADDRESS,
-    recipient: user.name || '',
+    recipient: user?.name || '',
   }));
   const [addressErrors, setAddressErrors] = useState({});
 
@@ -50,15 +50,15 @@ function Profile() {
   });
   const [passwordErrors, setPasswordErrors] = useState({});
 
+  if (!user) {
+    return <Navigate to="/login" state={{ from: '/profile' }} replace />;
+  }
+
   const orders = getUserOrders(user.email);
   const addresses = Array.isArray(user.addresses) ? user.addresses : [];
 
   const handleSignOut = () => {
-    try {
-      localStorage.removeItem(CURRENT_USER_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
+    clearCurrentUser();
     navigate('/login');
   };
 
