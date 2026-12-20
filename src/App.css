@@ -1,3 +1,5 @@
+﻿@import './pages/admin/admin.css';
+
 /* Global Styles */
 :root {
   --primary-color: #2563eb;
@@ -188,6 +190,38 @@ body {
 
 .cart-btn {
   position: relative;
+}
+
+.navbar-user-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background-color: #ffffff;
+  color: #0d1520;
+}
+
+.navbar-user-pill:hover {
+  border-color: #0d1520;
+  background-color: #f8fafc;
+  color: #0d1520;
+}
+
+.navbar-user-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background-color: #0d1520;
+  color: #c6f832;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
 }
 
 .cart-count {
@@ -1453,6 +1487,7 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+<<<<<<< HEAD
 /* Week 3 Enhancements */
 
 /* Enhanced Navbar Styles */
@@ -2028,3 +2063,5 @@ img.loaded {
     width: 100%;
   }
 }
+=======
+>>>>>>> origin/main

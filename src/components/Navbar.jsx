@@ -3,11 +3,13 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useWishlist } from '../hooks/useWishlist';
 import { useDebounce } from '../hooks/useDebounce';
+import { getCurrentUser, getInitials } from '../data/users';
 
 const Navbar = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchSuggestions, setSearchSuggestions] = useState([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+  const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const searchRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,7 +20,7 @@ const Navbar = () => {
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
 
   // Search suggestions effect
-  useEffect(() => {
+  React.useEffect(() => {
     if (!debouncedSearchQuery.trim()) {
       setSearchSuggestions([]);
       setShowSuggestions(false);
@@ -41,7 +43,14 @@ const Navbar = () => {
     setShowSuggestions(suggestions.length > 0);
   }, [debouncedSearchQuery]);
 
-  useEffect(() => {
+  React.useEffect(() => {
+    // Sync user from localStorage
+    const syncUser = () => {
+      setCurrentUser(getCurrentUser());
+    };
+
+    syncUser();
+    
     // Close suggestions when clicking outside
     const handleClickOutside = (event) => {
       if (searchRef.current && !searchRef.current.contains(event.target)) {
@@ -49,9 +58,12 @@ const Navbar = () => {
       }
     };
 
+    // Listen for user updates
+    window.addEventListener('userUpdated', syncUser);
     document.addEventListener('mousedown', handleClickOutside);
 
     return () => {
+      window.removeEventListener('userUpdated', syncUser);
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
@@ -233,13 +245,26 @@ const Navbar = () => {
             </Link>
             <span className="action-label">Cart</span>
           </div>
-          
-          <div className="action-group">
-            <Link to="/profile" className="action-btn" title="Profile">
-              <span className="action-icon">👤</span>
-            </Link>
-            <span className="action-label">Account</span>
-          </div>
+
+          {/* User Profile - Integrated from main branch */}
+          <Link
+            to={currentUser ? '/profile' : '/login'}
+            className="action-btn navbar-user-pill"
+            title={currentUser ? `${currentUser.name} — Profile` : 'Sign In'}
+          >
+            {currentUser ? (
+              <>
+                <span className="navbar-user-avatar">
+                  {getInitials(currentUser.name)}
+                </span>
+                <span className="navbar-user-name">
+                  {currentUser.name.split(' ')[0]}
+                </span>
+              </>
+            ) : (
+              <span>Sign In</span>
+            )}
+          </Link>
           
           <button 
             className="mobile-menu-btn"
@@ -310,18 +335,23 @@ const Navbar = () => {
           <span className="mobile-nav-icon">❤️</span>
           Wishlist {wishlistCount > 0 && `(${wishlistCount})`}
         </Link>
-        <Link to="/cart" className={`mobile-nav-link ${isActive('/cart')}`}>
-          <span className="mobile-nav-icon">🛒</span>
-          Cart {cartCount > 0 && `(${cartCount})`}
+        <Link
+          to={currentUser ? '/profile' : '/login'}
+          className="mobile-nav-link"
+        >
+          {currentUser ? `Profile (${currentUser.name.split(' ')[0]})` : 'Sign In'}
         </Link>
-        <Link to="/profile" className={`mobile-nav-link ${isActive('/profile')}`}>
-          <span className="mobile-nav-icon">👤</span>
-          Profile
+        {currentUser && (
+          <Link to="/orders" className="mobile-nav-link">
+            Order History
+          </Link>
+        )}
+        <Link to="/cart" className="mobile-nav-link cart-link">
+          Cart {cartCount > 0 && `(${cartCount})`}
         </Link>
       </div>
     </nav>
   );
-};
 };
 
 export default Navbar;
