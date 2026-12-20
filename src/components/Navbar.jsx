@@ -245,17 +245,6 @@ const Navbar = () => {
               <span className="cart-count">{cartCount}</span>
             )}
           </Link>
-          
-          <button
-            type="button"
-            className="action-btn menu-btn"
-            title={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
         </div>
 
         {/* Mobile Menu Button */}
