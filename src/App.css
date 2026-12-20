@@ -364,9 +364,33 @@ body {
 
 .mobile-menu {
   display: none;
-  padding: 1rem 2rem;
+  padding: 1rem 2rem 1.25rem;
   background-color: var(--card-background);
   border-top: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+.mobile-menu--open {
+  display: block;
+}
+
+.mobile-submenu {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.35rem 0 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.mobile-submenu-item {
+  display: block;
+  padding: 0.35rem 0;
+  color: var(--text-light);
+  font-size: 0.925rem;
+  text-decoration: none;
+}
+
+.mobile-submenu-item:hover {
+  color: var(--primary-color);
 }
 
 .mobile-nav-link {

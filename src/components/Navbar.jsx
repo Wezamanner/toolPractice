@@ -37,8 +37,10 @@ const Navbar = () => {
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [searchQuery, setSearchQuery] = useState('');
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const searchInputRef = useRef(null);
   const dropdownRef = useRef(null);
+  const navRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -80,6 +82,9 @@ const Navbar = () => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
         setCategoriesOpen(false);
       }
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -94,7 +99,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="navbar">
+    <nav ref={navRef} className="navbar">
       <div className="navbar-container">
         {/* Logo */}
         <div className="navbar-logo">
@@ -241,61 +246,100 @@ const Navbar = () => {
             )}
           </Link>
           
-          <button className="action-btn menu-btn" title="Menu">
-            ☰
+          <button
+            type="button"
+            className="action-btn menu-btn"
+            title={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
+            {menuOpen ? '✕' : '☰'}
           </button>
         </div>
 
         {/* Mobile Menu Button */}
-        <button className="mobile-menu-btn">
-          ☰
+        <button
+          type="button"
+          className="mobile-menu-btn"
+          title={menuOpen ? 'Close menu' : 'Open menu'}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+        >
+          {menuOpen ? '✕' : '☰'}
         </button>
       </div>
 
-      {/* Mobile Menu (Hidden by default) */}
-      <div className="mobile-menu">
-        <Link to="/" className="mobile-nav-link">
+      {/* Expandable Navigation Menu */}
+      <div className={`mobile-menu ${menuOpen ? 'mobile-menu--open' : ''}`}>
+        <Link to="/" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
           Home
         </Link>
-        <Link to="/products" className="mobile-nav-link">
+        <Link to="/products" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
           Products
         </Link>
         <div className="mobile-categories">
           <span className="mobile-nav-link">Categories</span>
           <div className="mobile-submenu">
-            <Link to="/products?category=Electronics" className="mobile-submenu-item">
+            <Link
+              to="/products?category=Electronics"
+              className="mobile-submenu-item"
+              onClick={() => setMenuOpen(false)}
+            >
               Electronics
             </Link>
-            <Link to="/products?category=Fashion" className="mobile-submenu-item">
+            <Link
+              to="/products?category=Fashion"
+              className="mobile-submenu-item"
+              onClick={() => setMenuOpen(false)}
+            >
               Fashion
             </Link>
-            <Link to="/products?category=Home" className="mobile-submenu-item">
+            <Link
+              to="/products?category=Home"
+              className="mobile-submenu-item"
+              onClick={() => setMenuOpen(false)}
+            >
               Home
             </Link>
-            <Link to="/products?category=Sports" className="mobile-submenu-item">
+            <Link
+              to="/products?category=Sports"
+              className="mobile-submenu-item"
+              onClick={() => setMenuOpen(false)}
+            >
               Sports
             </Link>
           </div>
         </div>
-        <Link to="/about" className="mobile-nav-link">
+        <Link to="/about" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
           About
         </Link>
-        <Link to="/contact" className="mobile-nav-link">
+        <Link to="/contact" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
           Contact
         </Link>
         <Link
           to={currentUser ? '/profile' : '/login'}
           className="mobile-nav-link"
+          onClick={() => setMenuOpen(false)}
         >
           {currentUser ? `Profile (${currentUser.name})` : 'Sign In'}
         </Link>
+        {!currentUser && (
+          <Link to="/register" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
+            Create Account
+          </Link>
+        )}
         {currentUser && (
-          <Link to="/orders" className="mobile-nav-link">
+          <Link to="/orders" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
             Order History
           </Link>
         )}
-        <Link to="/cart" className="mobile-nav-link cart-link">
+        <Link to="/cart" className="mobile-nav-link cart-link" onClick={() => setMenuOpen(false)}>
           Cart {cartCount > 0 && `(${cartCount})`}
+        </Link>
+        <Link to="/admin" className="mobile-nav-link" onClick={() => setMenuOpen(false)}>
+          Admin Dashboard
         </Link>
       </div>
     </nav>
