@@ -1,132 +1,115 @@
-import React, { useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../../components/ProductCard';
-import { getAllProducts, getAllCategories, searchProducts } from '../../data/products';
+import {
+  getAllCategories,
+  getAllProducts,
+  searchProducts,
+} from '../../data/products';
+
+function sortProductsList(productList, sortType) {
+  const sorted = [...productList];
+  switch (sortType) {
+    case 'price-low':
+      return sorted.sort((a, b) => a.price - b.price);
+    case 'price-high':
+      return sorted.sort((a, b) => b.price - a.price);
+    case 'rating':
+      return sorted.sort((a, b) => b.rating - a.rating);
+    case 'name':
+      return sorted.sort((a, b) => a.name.localeCompare(b.name));
+    default:
+      return sorted;
+  }
+}
 
 const Products = () => {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [sortBy, setSortBy] = useState('default');
-  const [priceRange, setPriceRange] = useState({ min: 0, max: 500 });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const allProducts = useMemo(() => getAllProducts(), []);
+  const categories = useMemo(() => ['all', ...getAllCategories()], []);
+  const maxCatalogPrice = useMemo(
+    () => Math.ceil(Math.max(...allProducts.map((p) => p.price), 500)),
+    [allProducts]
+  );
 
-  useEffect(() => {
-    // Load all products
-    setProducts(getAllProducts());
-    setCategories(['all', ...getAllCategories()]);
-    
-    // Get max price for price range slider
-    const allProducts = getAllProducts();
-    const maxPrice = Math.max(...allProducts.map(p => p.price));
-    setPriceRange(prev => ({ ...prev, max: Math.ceil(maxPrice) }));
-  }, []);
+  const selectedCategory = searchParams.get('category') || 'all';
+  const searchQuery = searchParams.get('search') || '';
+  const [sortBy, setSortBy] = useState('default');
+  const [priceRange, setPriceRange] = useState(() => ({
+    min: 0,
+    max: maxCatalogPrice,
+  }));
+
+  const products = useMemo(() => {
+    const baseList = searchQuery.trim()
+      ? searchProducts(searchQuery)
+      : allProducts;
+
+    const filtered = baseList.filter((product) => {
+      const matchesCategory =
+        selectedCategory === 'all' ||
+        product.category.toLowerCase() === selectedCategory.toLowerCase();
+      const matchesPrice =
+        product.price >= priceRange.min && product.price <= priceRange.max;
+      return matchesCategory && matchesPrice;
+    });
+
+    return sortProductsList(filtered, sortBy);
+  }, [allProducts, priceRange, searchQuery, selectedCategory, sortBy]);
 
   const handleSearch = (e) => {
     const query = e.target.value;
-    setSearchQuery(query);
-    
-    if (query.trim() === '') {
-      applyFilters(selectedCategory, priceRange);
+    const nextParams = new URLSearchParams(searchParams);
+    if (query) {
+      nextParams.set('search', query);
     } else {
-      const searchResults = searchProducts(query);
-      const filteredResults = applyCategoryAndPriceFilter(searchResults, selectedCategory, priceRange);
-      setProducts(sortProducts(filteredResults, sortBy));
+      nextParams.delete('search');
     }
+    setSearchParams(nextParams);
   };
 
   const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    applyFilters(category, priceRange);
+    const nextParams = new URLSearchParams(searchParams);
+    if (category === 'all') {
+      nextParams.delete('category');
+    } else {
+      nextParams.set('category', category);
+    }
+    setSearchParams(nextParams);
   };
 
   const handlePriceRangeChange = (min, max) => {
-    const newRange = { min, max };
-    setPriceRange(newRange);
-    applyFilters(selectedCategory, newRange);
+    setPriceRange({ min, max });
   };
 
   const handleSortChange = (e) => {
-    const sortValue = e.target.value;
-    setSortBy(sortValue);
-    setProducts(sortProducts(products, sortValue));
-  };
-
-  const applyFilters = (category, priceRange) => {
-    let filteredProducts = getAllProducts();
-    
-    // Filter by category
-    if (category !== 'all') {
-      filteredProducts = filteredProducts.filter(p => p.category === category);
-    }
-    
-    // Filter by price range
-    filteredProducts = filteredProducts.filter(p => 
-      p.price >= priceRange.min && p.price <= priceRange.max
-    );
-    
-    setProducts(sortProducts(filteredProducts, sortBy));
-  };
-
-  const applyCategoryAndPriceFilter = (productList, category, priceRange) => {
-    let filtered = productList;
-    
-    if (category !== 'all') {
-      filtered = filtered.filter(p => p.category === category);
-    }
-    
-    filtered = filtered.filter(p => 
-      p.price >= priceRange.min && p.price <= priceRange.max
-    );
-    
-    return filtered;
-  };
-
-  const sortProducts = (productList, sortType) => {
-    const sorted = [...productList];
-    switch (sortType) {
-      case 'price-low':
-        return sorted.sort((a, b) => a.price - b.price);
-      case 'price-high':
-        return sorted.sort((a, b) => b.price - a.price);
-      case 'rating':
-        return sorted.sort((a, b) => b.rating - a.rating);
-      case 'name':
-        return sorted.sort((a, b) => a.name.localeCompare(b.name));
-      default:
-        return sorted;
-    }
+    setSortBy(e.target.value);
   };
 
   const handleAddToCart = (product) => {
-    // Get current cart from localStorage
     const currentCart = JSON.parse(localStorage.getItem('cart') || '[]');
-    
-    // Check if product already exists in cart
-    const existingItemIndex = currentCart.findIndex(item => item.id === product.id);
-    
+    const existingItemIndex = currentCart.findIndex(
+      (item) => item.id === product.id
+    );
+
     if (existingItemIndex !== -1) {
-      // Update quantity if already in cart
       currentCart[existingItemIndex].quantity += 1;
     } else {
-      // Add new item to cart
       currentCart.push({
         ...product,
-        quantity: 1
+        quantity: 1,
       });
     }
-    
-    // Save to localStorage
+
     localStorage.setItem('cart', JSON.stringify(currentCart));
-    
+    window.dispatchEvent(new Event('cartUpdated'));
     alert(`${product.name} added to cart!`);
   };
 
   const resetFilters = () => {
-    setSearchQuery('');
-    setSelectedCategory('all');
+    setSearchParams({});
     setSortBy('default');
-    setPriceRange({ min: 0, max: priceRange.max });
-    setProducts(getAllProducts());
+    setPriceRange({ min: 0, max: maxCatalogPrice });
   };
 
   return (
@@ -135,7 +118,7 @@ const Products = () => {
       <div className="page-header">
         <h1>Our Products</h1>
         <p>Browse our wide selection of amazing products</p>
-        
+
         <div className="search-bar">
           <input
             type="text"
@@ -144,7 +127,9 @@ const Products = () => {
             onChange={handleSearch}
             className="search-input"
           />
-          <button className="search-btn">Search</button>
+          <button type="button" className="search-btn">
+            Search
+          </button>
         </div>
       </div>
 
@@ -161,18 +146,21 @@ const Products = () => {
           <div className="filter-section">
             <h4>Categories</h4>
             <div className="category-list">
-              {categories.map(category => (
-                <div 
-                  key={category} 
-                  className={`category-item ${selectedCategory === category ? 'selected' : ''}`}
+              {categories.map((category) => (
+                <div
+                  key={category}
+                  className={`category-item ${
+                    selectedCategory.toLowerCase() === category.toLowerCase()
+                      ? 'selected'
+                      : ''
+                  }`}
                   onClick={() => handleCategoryChange(category)}
                 >
                   <span>{category === 'all' ? 'All Categories' : category}</span>
                   <span className="category-count">
-                    {category === 'all' 
-                      ? getAllProducts().length 
-                      : getAllProducts().filter(p => p.category === category).length
-                    }
+                    {category === 'all'
+                      ? allProducts.length
+                      : allProducts.filter((p) => p.category === category).length}
                   </span>
                 </div>
               ))}
@@ -190,17 +178,27 @@ const Products = () => {
                 <input
                   type="range"
                   min="0"
-                  max={priceRange.max}
+                  max={maxCatalogPrice}
                   value={priceRange.min}
-                  onChange={(e) => handlePriceRangeChange(Number(e.target.value), priceRange.max)}
+                  onChange={(e) =>
+                    handlePriceRangeChange(
+                      Number(e.target.value),
+                      priceRange.max
+                    )
+                  }
                   className="range-min"
                 />
                 <input
                   type="range"
                   min="0"
-                  max={priceRange.max}
+                  max={maxCatalogPrice}
                   value={priceRange.max}
-                  onChange={(e) => handlePriceRangeChange(priceRange.min, Number(e.target.value))}
+                  onChange={(e) =>
+                    handlePriceRangeChange(
+                      priceRange.min,
+                      Number(e.target.value)
+                    )
+                  }
                   className="range-max"
                 />
               </div>
@@ -226,13 +224,15 @@ const Products = () => {
         <main className="products-main">
           <div className="products-header">
             <div className="results-info">
-              <span className="results-count">{products.length} products found</span>
+              <span className="results-count">
+                {products.length} products found
+              </span>
             </div>
             <div className="sort-controls">
               <label htmlFor="sort-products">Sort by:</label>
-              <select 
-                id="sort-products" 
-                value={sortBy} 
+              <select
+                id="sort-products"
+                value={sortBy}
                 onChange={handleSortChange}
                 className="sort-select"
               >
@@ -247,9 +247,9 @@ const Products = () => {
 
           {products.length > 0 ? (
             <div className="products-grid">
-              {products.map(product => (
-                <ProductCard 
-                  key={product.id} 
+              {products.map((product) => (
+                <ProductCard
+                  key={product.id}
                   product={product}
                   onAddToCart={handleAddToCart}
                 />

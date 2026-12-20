@@ -36,7 +36,9 @@ const Navbar = () => {
   const [cartCount, setCartCount] = useState(0);
   const [currentUser, setCurrentUser] = useState(() => getCurrentUser());
   const [searchQuery, setSearchQuery] = useState('');
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
   const searchInputRef = useRef(null);
+  const dropdownRef = useRef(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -71,6 +73,16 @@ const Navbar = () => {
       window.removeEventListener('cartUpdated', updateCartCount);
       window.removeEventListener('userUpdated', syncUser);
     };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setCategoriesOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   const handleSearch = (e) => {
@@ -125,19 +137,54 @@ const Navbar = () => {
           <Link to="/products" className="nav-link">
             Products
           </Link>
-          <div className="nav-dropdown">
-            <span className="nav-link">Categories</span>
+          <div
+            ref={dropdownRef}
+            className={`nav-dropdown ${categoriesOpen ? 'nav-dropdown--open' : ''}`}
+          >
+            <button
+              type="button"
+              className="nav-link nav-dropdown-trigger"
+              aria-expanded={categoriesOpen}
+              aria-haspopup="true"
+              onClick={() => setCategoriesOpen((prev) => !prev)}
+            >
+              <span>Categories</span>
+              <span className="nav-dropdown-caret" aria-hidden="true">▾</span>
+            </button>
             <div className="dropdown-content">
-              <Link to="/products?category=Electronics" className="dropdown-item">
+              <Link
+                to="/products"
+                className="dropdown-item"
+                onClick={() => setCategoriesOpen(false)}
+              >
+                All Categories
+              </Link>
+              <Link
+                to="/products?category=Electronics"
+                className="dropdown-item"
+                onClick={() => setCategoriesOpen(false)}
+              >
                 Electronics
               </Link>
-              <Link to="/products?category=Fashion" className="dropdown-item">
+              <Link
+                to="/products?category=Fashion"
+                className="dropdown-item"
+                onClick={() => setCategoriesOpen(false)}
+              >
                 Fashion
               </Link>
-              <Link to="/products?category=Home" className="dropdown-item">
+              <Link
+                to="/products?category=Home"
+                className="dropdown-item"
+                onClick={() => setCategoriesOpen(false)}
+              >
                 Home
               </Link>
-              <Link to="/products?category=Sports" className="dropdown-item">
+              <Link
+                to="/products?category=Sports"
+                className="dropdown-item"
+                onClick={() => setCategoriesOpen(false)}
+              >
                 Sports
               </Link>
             </div>
