@@ -146,6 +146,15 @@ export function saveStoredOrders(orders) {
   } catch {
     // Ignore storage quota errors
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('ordersUpdated'));
+  }
+}
+
+export function generateTrackingCode(orderId, status) {
+  if (status === 'Cancelled') return '—';
+  const digits = String(orderId).replace(/\D/g, '') || '1000';
+  return `VLT-TRK-${digits}`;
 }
 
 export function resetStoredOrders() {

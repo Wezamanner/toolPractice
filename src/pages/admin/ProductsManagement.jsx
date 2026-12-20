@@ -2,6 +2,7 @@ import { useState } from 'react';
 import Button from '../../components/Button';
 import { getStockStatus, PRODUCT_CATEGORIES } from '../../data/products';
 import {
+  downloadCsv,
   FALLBACK_PRODUCT_IMAGE,
   formatCurrency,
   getStockBadgeClass,
@@ -19,31 +20,78 @@ const EMPTY_FORM = {
   description: '',
 };
 
-function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
+function ProductsManagement({
+  products,
+  onSaveProducts,
+  onResetProducts,
+  onNotify,
+}) {
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [stockFilter, setStockFilter] = useState('All');
+  const [sortBy, setSortBy] = useState('updated');
+  const [selectedIds, setSelectedIds] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProductId, setEditingProductId] = useState(null);
   const [formState, setFormState] = useState(EMPTY_FORM);
   const [formErrors, setFormErrors] = useState({});
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const filteredProducts = products.filter((product) => {
-    const query = searchTerm.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      product.name.toLowerCase().includes(query) ||
-      (product.sku || '').toLowerCase().includes(query) ||
-      product.category.toLowerCase().includes(query);
+  const availableCategories = Array.from(
+    new Set([
+      ...PRODUCT_CATEGORIES,
+      ...products.map((product) => product.category).filter(Boolean),
+    ])
+  );
 
-    const matchesCategory =
-      categoryFilter === 'All' || product.category === categoryFilter;
+  const filteredProducts = products
+    .filter((product) => {
+      const query = searchTerm.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        product.name.toLowerCase().includes(query) ||
+        (product.sku || '').toLowerCase().includes(query) ||
+        product.category.toLowerCase().includes(query);
 
-    const status = getStockStatus(product.stock);
-    const matchesStock = stockFilter === 'All' || status === stockFilter;
+      const matchesCategory =
+        categoryFilter === 'All' || product.category === categoryFilter;
 
-    return matchesSearch && matchesCategory && matchesStock;
-  });
+      const status = getStockStatus(product.stock);
+      const matchesStock = stockFilter === 'All' || status === stockFilter;
+
+      return matchesSearch && matchesCategory && matchesStock;
+    })
+    .sort((a, b) => {
+      if (sortBy === 'price-asc') return a.price - b.price;
+      if (sortBy === 'price-desc') return b.price - a.price;
+      if (sortBy === 'stock-asc') return a.stock - b.stock;
+      if (sortBy === 'name-asc') return a.name.localeCompare(b.name);
+      return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+    });
+
+  const visibleIds = filteredProducts.map((p) => p.id);
+  const activeSelectedIds = selectedIds.filter((id) =>
+    products.some((p) => p.id === id)
+  );
+  const allVisibleSelected =
+    visibleIds.length > 0 &&
+    visibleIds.every((id) => activeSelectedIds.includes(id));
+
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds((prev) => prev.filter((id) => !visibleIds.includes(id)));
+    } else {
+      setSelectedIds((prev) => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
+  const toggleSelectOne = (productId) => {
+    setSelectedIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
+  };
 
   const openAddModal = () => {
     setEditingProductId(null);
@@ -120,27 +168,113 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
         item.id === editingProductId ? { ...item, ...nextRecord } : item
       );
       onSaveProducts(updated);
+      onNotify?.(`Updated "${nextRecord.name}" in catalog.`, 'success');
     } else {
       const maxId = products.reduce((max, item) => Math.max(max, item.id), 0);
       onSaveProducts([{ id: maxId + 1, ...nextRecord }, ...products]);
+      onNotify?.(`Added "${nextRecord.name}" to catalog.`, 'success');
     }
 
     closeModal();
   };
 
-  const handleDelete = (product) => {
-    const confirmed = window.confirm(
-      `Remove "${product.name}" from the store catalog?`
-    );
-    if (!confirmed) return;
-    onSaveProducts(products.filter((item) => item.id !== product.id));
-  };
-
-  const handleToggleFeatured = (productId) => {
+  const handleQuickStockAdjust = (product, delta) => {
+    const today = new Date().toISOString().slice(0, 10);
+    const nextStock = Math.max(0, (Number(product.stock) || 0) + delta);
     const updated = products.map((item) =>
-      item.id === productId ? { ...item, featured: !item.featured } : item
+      item.id === product.id
+        ? { ...item, stock: nextStock, updatedAt: today }
+        : item
     );
     onSaveProducts(updated);
+    onNotify?.(
+      `${product.name} stock updated to ${nextStock} unit${nextStock === 1 ? '' : 's'}.`,
+      'info'
+    );
+  };
+
+  const handleToggleFeatured = (product) => {
+    const nextFeatured = !product.featured;
+    const updated = products.map((item) =>
+      item.id === product.id ? { ...item, featured: nextFeatured } : item
+    );
+    onSaveProducts(updated);
+    onNotify?.(
+      `${product.name} ${nextFeatured ? 'featured on storefront' : 'removed from featured'}.`,
+      'info'
+    );
+  };
+
+  const handleBulkRestock = () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const updated = products.map((item) =>
+      activeSelectedIds.includes(item.id)
+        ? { ...item, stock: item.stock + 10, updatedAt: today }
+        : item
+    );
+    onSaveProducts(updated);
+    onNotify?.(
+      `Added +10 stock to ${activeSelectedIds.length} selected product(s).`,
+      'success'
+    );
+    setSelectedIds([]);
+  };
+
+  const handleBulkFeatured = (featuredValue) => {
+    const updated = products.map((item) =>
+      activeSelectedIds.includes(item.id)
+        ? { ...item, featured: featuredValue }
+        : item
+    );
+    onSaveProducts(updated);
+    onNotify?.(
+      `${activeSelectedIds.length} product(s) ${featuredValue ? 'marked Featured' : 'unfeatured'}.`,
+      'info'
+    );
+    setSelectedIds([]);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    if (deleteTarget.mode === 'bulk') {
+      const count = activeSelectedIds.length;
+      onSaveProducts(
+        products.filter((item) => !activeSelectedIds.includes(item.id))
+      );
+      setSelectedIds([]);
+      onNotify?.(`Removed ${count} selected product(s).`, 'info');
+    } else if (deleteTarget.product) {
+      const targetName = deleteTarget.product.name;
+      onSaveProducts(
+        products.filter((item) => item.id !== deleteTarget.product.id)
+      );
+      setSelectedIds((prev) =>
+        prev.filter((id) => id !== deleteTarget.product.id)
+      );
+      onNotify?.(`Removed "${targetName}" from catalog.`, 'info');
+    }
+    setDeleteTarget(null);
+  };
+
+  const handleExportCsv = () => {
+    downloadCsv(
+      'volt-products.csv',
+      ['ID', 'SKU', 'Name', 'Category', 'Price', 'Stock', 'Status', 'Featured'],
+      filteredProducts.map((p) => [
+        p.id,
+        p.sku || '',
+        p.name,
+        p.category,
+        p.price,
+        p.stock,
+        getStockStatus(p.stock),
+        p.featured ? 'Yes' : 'No',
+      ])
+    );
+    onNotify?.(
+      `Exported ${filteredProducts.length} products to volt-products.csv.`,
+      'success'
+    );
   };
 
   const inStockCount = products.filter((p) => p.stock > 7).length;
@@ -159,6 +293,9 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
         </div>
 
         <div className="admin-page-actions">
+          <Button variant="secondary" size="sm" onClick={handleExportCsv}>
+            Export CSV
+          </Button>
           <Button variant="secondary" size="sm" onClick={onResetProducts}>
             Reset Sample Data
           </Button>
@@ -187,7 +324,7 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
               aria-label="Filter by category"
             >
               <option value="All">All Categories</option>
-              {PRODUCT_CATEGORIES.map((category) => (
+              {availableCategories.map((category) => (
                 <option key={category} value={category}>
                   {category}
                 </option>
@@ -205,8 +342,56 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
               <option value="Low Stock">Low Stock</option>
               <option value="Out of Stock">Out of Stock</option>
             </select>
+
+            <select
+              className="admin-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              aria-label="Sort products"
+            >
+              <option value="updated">Sort: Recently Updated</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="stock-asc">Stock: Lowest First</option>
+              <option value="name-asc">Name: A to Z</option>
+            </select>
           </div>
         </div>
+
+        {activeSelectedIds.length > 0 && (
+          <div className="bulk-bar">
+            <span className="bulk-bar__count">
+              {activeSelectedIds.length} product
+              {activeSelectedIds.length > 1 ? 's' : ''} selected
+            </span>
+            <div className="bulk-bar__actions">
+              <Button variant="primary" size="sm" onClick={handleBulkRestock}>
+                +10 Stock
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkFeatured(true)}
+              >
+                Mark Featured
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => handleBulkFeatured(false)}
+              >
+                Unfeature
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setDeleteTarget({ mode: 'bulk' })}
+              >
+                Delete Selected
+              </Button>
+            </div>
+          </div>
+        )}
 
         {filteredProducts.length === 0 ? (
           <div className="empty-state">
@@ -218,89 +403,137 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
             <table className="admin-table">
               <thead>
                 <tr>
+                  <th>
+                    <input
+                      type="checkbox"
+                      className="table-checkbox"
+                      checked={allVisibleSelected}
+                      onChange={toggleSelectAll}
+                      aria-label="Select all visible products"
+                    />
+                  </th>
                   <th>Product</th>
                   <th>Category</th>
                   <th>Price</th>
-                  <th>Stock</th>
+                  <th>Stock Control</th>
                   <th>Badge</th>
                   <th>Featured</th>
                   <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredProducts.map((product) => (
-                  <tr key={product.id}>
-                    <td>
-                      <div className="product-cell">
-                        <img
-                          src={product.image || FALLBACK_PRODUCT_IMAGE}
-                          alt={product.name}
-                          className="product-cell__img"
-                          onError={(e) => {
-                            e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
-                          }}
+                {filteredProducts.map((product) => {
+                  const isChecked = activeSelectedIds.includes(product.id);
+                  return (
+                    <tr key={product.id}>
+                      <td>
+                        <input
+                          type="checkbox"
+                          className="table-checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleSelectOne(product.id)}
+                          aria-label={`Select ${product.name}`}
                         />
-                        <div>
-                          <div className="product-cell__name">{product.name}</div>
-                          <div className="product-cell__sku">{product.sku}</div>
+                      </td>
+                      <td>
+                        <div className="product-cell">
+                          <img
+                            src={product.image || FALLBACK_PRODUCT_IMAGE}
+                            alt={product.name}
+                            className="product-cell__img"
+                            onError={(e) => {
+                              e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
+                            }}
+                          />
+                          <div>
+                            <div className="product-cell__name">
+                              {product.name}
+                            </div>
+                            <div className="product-cell__sku">
+                              {product.sku || `ID-${product.id}`}
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td>
-                      <span className="status-badge status-badge--neutral">
-                        {product.category}
-                      </span>
-                    </td>
-                    <td className="num-cell">{formatCurrency(product.price)}</td>
-                    <td>
-                      <span className={getStockBadgeClass(product.stock)}>
-                        {getStockStatus(product.stock)} ({product.stock})
-                      </span>
-                    </td>
-                    <td>
-                      {product.badge ? (
-                        <span
-                          className={`status-badge ${
-                            product.badge === 'NEW'
-                              ? 'status-badge--lime'
-                              : 'status-badge--info'
-                          }`}
-                        >
-                          {product.badge}
+                      </td>
+                      <td>
+                        <span className="status-badge status-badge--neutral">
+                          {product.category}
                         </span>
-                      ) : (
-                        <span className="product-cell__sku">Standard</span>
-                      )}
-                    </td>
-                    <td>
-                      <Button
-                        variant={product.featured ? 'dark' : 'secondary'}
-                        size="sm"
-                        onClick={() => handleToggleFeatured(product.id)}
-                      >
-                        {product.featured ? 'Featured' : 'Hidden'}
-                      </Button>
-                    </td>
-                    <td>
-                      <div className="table-actions">
+                      </td>
+                      <td className="num-cell">
+                        {formatCurrency(product.price)}
+                      </td>
+                      <td>
+                        <div className="stock-stepper">
+                          <button
+                            type="button"
+                            className="stock-stepper__btn"
+                            disabled={product.stock <= 0}
+                            onClick={() => handleQuickStockAdjust(product, -1)}
+                            aria-label={`Decrease stock for ${product.name}`}
+                          >
+                            −
+                          </button>
+                          <span className={getStockBadgeClass(product.stock)}>
+                            {getStockStatus(product.stock)} ({product.stock})
+                          </span>
+                          <button
+                            type="button"
+                            className="stock-stepper__btn"
+                            onClick={() => handleQuickStockAdjust(product, 1)}
+                            aria-label={`Increase stock for ${product.name}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        {product.badge ? (
+                          <span
+                            className={`status-badge ${
+                              product.badge === 'NEW'
+                                ? 'status-badge--lime'
+                                : 'status-badge--info'
+                            }`}
+                          >
+                            {product.badge}
+                          </span>
+                        ) : (
+                          <span className="product-cell__sku">Standard</span>
+                        )}
+                      </td>
+                      <td>
                         <Button
-                          variant="secondary"
+                          variant={product.featured ? 'dark' : 'secondary'}
                           size="sm"
-                          onClick={() => openEditModal(product)}
+                          onClick={() => handleToggleFeatured(product)}
                         >
-                          Edit
+                          {product.featured ? 'Featured' : 'Hidden'}
                         </Button>
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => handleDelete(product)}
-                        >
-                          Delete
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td>
+                        <div className="table-actions">
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => openEditModal(product)}
+                          >
+                            Edit
+                          </Button>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() =>
+                              setDeleteTarget({ mode: 'single', product })
+                            }
+                          >
+                            Delete
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -353,7 +586,7 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
                       onChange={(e) =>
                         setFormState({ ...formState, sku: e.target.value })
                       }
-                      placeholder="VLT-AUD-009"
+                      placeholder="VLT-ELC-011"
                     />
                   </div>
 
@@ -366,7 +599,7 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
                         setFormState({ ...formState, category: e.target.value })
                       }
                     >
-                      {PRODUCT_CATEGORIES.map((category) => (
+                      {availableCategories.map((category) => (
                         <option key={category} value={category}>
                           {category}
                         </option>
@@ -439,6 +672,22 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
                   </div>
 
                   <div className="form-field form-field--full">
+                    <div className="modal-image-preview">
+                      <img
+                        src={formState.image.trim() || FALLBACK_PRODUCT_IMAGE}
+                        alt="Product preview"
+                        onError={(e) => {
+                          e.currentTarget.src = FALLBACK_PRODUCT_IMAGE;
+                        }}
+                      />
+                      <div className="modal-image-preview__meta">
+                        Live thumbnail preview (shown on Storefront &amp; Admin
+                        tables)
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="form-field form-field--full">
                     <label htmlFor="prod-desc">Description</label>
                     <textarea
                       id="prod-desc"
@@ -466,7 +715,7 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
                           })
                         }
                       />
-                      <span>Feature in Everyday Favorites on Homepage</span>
+                      <span>Feature on Storefront Homepage</span>
                     </label>
                   </div>
                 </div>
@@ -481,6 +730,49 @@ function ProductsManagement({ products, onSaveProducts, onResetProducts }) {
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {deleteTarget && (
+        <div
+          className="admin-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-modal-title"
+        >
+          <div className="admin-modal">
+            <div className="admin-modal__header">
+              <h2 className="admin-modal__title" id="delete-modal-title">
+                Confirm Removal
+              </h2>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Close
+              </Button>
+            </div>
+            <div className="admin-modal__body">
+              <p>
+                {deleteTarget.mode === 'bulk'
+                  ? `Are you sure you want to remove ${activeSelectedIds.length} selected product(s) from the catalog?`
+                  : `Are you sure you want to remove "${deleteTarget.product?.name}" from the catalog?`}
+              </p>
+            </div>
+            <div className="admin-modal__footer">
+              <Button
+                variant="secondary"
+                onClick={() => setDeleteTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button variant="danger" onClick={confirmDelete}>
+                Yes, Remove
+              </Button>
+            </div>
           </div>
         </div>
       )}

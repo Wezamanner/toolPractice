@@ -1092,6 +1092,211 @@
   margin-bottom: 6px;
 }
 
+/* Week 3 Interactive Additions */
+.admin-toast {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border: 1px solid var(--volt-border);
+  background-color: var(--volt-surface);
+  box-shadow: var(--volt-shadow-sm);
+}
+
+.admin-toast--success {
+  background-color: var(--volt-success-bg);
+  color: var(--volt-success-text);
+  border-color: #abefc6;
+}
+
+.admin-toast--info {
+  background-color: var(--volt-info-bg);
+  color: var(--volt-info-text);
+  border-color: #b2ddff;
+}
+
+.admin-toast__close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+.admin-session-banner {
+  margin-bottom: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background-color: var(--volt-warning-bg);
+  border: 1px solid #fedf89;
+  color: var(--volt-warning-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+
+.admin-session-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stock-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stock-stepper__btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid var(--volt-border);
+  background-color: var(--volt-surface);
+  color: var(--volt-navy);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.stock-stepper__btn:hover:not(:disabled) {
+  background-color: var(--volt-navy);
+  color: #ffffff;
+  border-color: var(--volt-navy);
+}
+
+.stock-stepper__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bulk-bar {
+  padding: 12px 20px;
+  background-color: #0d1520;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bulk-bar__count {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--volt-lime);
+}
+
+.bulk-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.table-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--volt-navy);
+  cursor: pointer;
+}
+
+.modal-image-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--volt-subtle);
+  border: 1px solid var(--volt-border);
+}
+
+.modal-image-preview img {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--volt-border);
+  background-color: #ffffff;
+}
+
+.modal-image-preview__meta {
+  font-size: 0.8125rem;
+  color: var(--volt-muted);
+}
+
+.order-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.order-timeline__step {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--volt-border);
+  background-color: var(--volt-subtle);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--volt-muted);
+  text-align: center;
+}
+
+.order-timeline__step--done {
+  background-color: var(--volt-navy);
+  border-color: var(--volt-navy);
+  color: var(--volt-lime);
+}
+
+.order-timeline__step--current {
+  box-shadow: 0 0 0 2px var(--volt-lime);
+}
+
+.category-mix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.category-mix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--volt-subtle);
+  border: 1px solid var(--volt-border);
+}
+
+.category-mix-row__name {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--volt-navy);
+}
+
+.category-mix-row__meta {
+  font-size: 0.75rem;
+  color: var(--volt-muted);
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
 /* Responsive */
 @media (max-width: 1120px) {
   .kpi-grid {

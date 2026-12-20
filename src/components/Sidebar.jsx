@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { getInitials } from '../data/users';
 
 function DashboardIcon() {
   return (
@@ -46,6 +47,8 @@ function Sidebar({
   onSelectTab,
   productCount = 0,
   pendingOrderCount = 0,
+  lowStockCount = 0,
+  currentUser = null,
   isOpen = false,
   onClose,
 }) {
@@ -60,7 +63,8 @@ function Sidebar({
       id: 'products',
       label: 'Products',
       icon: <ProductsIcon />,
-      badge: productCount,
+      badge: lowStockCount > 0 ? `${productCount} (${lowStockCount} low)` : productCount,
+      highlightBadge: lowStockCount > 0,
     },
     {
       id: 'orders',
@@ -77,6 +81,12 @@ function Sidebar({
       onClose();
     }
   };
+
+  const displayName = currentUser?.name || 'Sifen Tsegaye';
+  const displayRole = currentUser
+    ? `${currentUser.role || 'User'} Session`
+    : 'Admin Preview';
+  const initials = getInitials(displayName);
 
   return (
     <>
@@ -148,10 +158,10 @@ function Sidebar({
           <div className="admin-sprint-card">
             <div className="admin-sprint-card__top">
               <span className="admin-sprint-card__dot" />
-              <span>Frontend Storefront</span>
+              <span>Live Store Sync</span>
             </div>
             <p className="admin-sprint-card__desc">
-              Local sample data synced via browser <code>localStorage</code>.
+              Catalog, orders &amp; users synced via <code>localStorage</code>.
             </p>
           </div>
         </div>
@@ -159,11 +169,11 @@ function Sidebar({
         <div className="admin-sidebar__footer">
           <div className="admin-user-pill">
             <div className="admin-user-pill__avatar" aria-hidden="true">
-              ST
+              {initials}
             </div>
             <div className="admin-user-pill__info">
-              <span className="admin-user-pill__name">Sifen Tsegaye</span>
-              <span className="admin-user-pill__role">Admin Manager</span>
+              <span className="admin-user-pill__name">{displayName}</span>
+              <span className="admin-user-pill__role">{displayRole}</span>
             </div>
           </div>
         </div>

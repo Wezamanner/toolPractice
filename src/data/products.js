@@ -188,6 +188,37 @@ export function saveStoredProducts(products) {
   } catch {
     // Ignore storage quota errors in restricted environments
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('productsUpdated'));
+  }
+}
+
+export function adjustProductsStock(items, direction = -1) {
+  if (!Array.isArray(items) || items.length === 0) return getStoredProducts();
+  const current = getStoredProducts();
+  const today = new Date().toISOString().slice(0, 10);
+  const deltaById = new Map();
+
+  items.forEach((item) => {
+    const id = Number(item.productId);
+    const qty = Number(item.qty) || 0;
+    if (id && qty > 0) {
+      deltaById.set(id, (deltaById.get(id) || 0) + qty * direction);
+    }
+  });
+
+  const next = current.map((product) => {
+    const delta = deltaById.get(product.id);
+    if (!delta) return product;
+    return {
+      ...product,
+      stock: Math.max(0, (Number(product.stock) || 0) + delta),
+      updatedAt: today,
+    };
+  });
+
+  saveStoredProducts(next);
+  return next;
 }
 
 export function resetStoredProducts() {

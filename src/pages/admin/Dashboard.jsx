@@ -8,12 +8,21 @@ import {
   getStockBadgeClass,
 } from './adminUtils';
 
-function Dashboard({ products, orders, users, onNavigate }) {
+function Dashboard({
+  products,
+  orders,
+  users,
+  onNavigate,
+  onQuickRestock,
+  onOpenOrder,
+}) {
   const activeOrders = orders.filter((order) => order.status !== 'Cancelled');
   const totalRevenue = activeOrders.reduce(
     (sum, order) => sum + (Number(order.total) || 0),
     0
   );
+  const averageOrderValue =
+    activeOrders.length > 0 ? totalRevenue / activeOrders.length : 0;
   const pendingOrders = orders.filter(
     (order) => order.status === 'Pending' || order.status === 'Processing'
   );
@@ -38,28 +47,36 @@ function Dashboard({ products, orders, users, onNavigate }) {
     };
   });
 
+  const categorySummary = Object.values(
+    products.reduce((acc, product) => {
+      const cat = product.category || 'Other';
+      if (!acc[cat]) {
+        acc[cat] = { name: cat, count: 0, units: 0, inventoryValue: 0 };
+      }
+      acc[cat].count += 1;
+      acc[cat].units += Number(product.stock) || 0;
+      acc[cat].inventoryValue +=
+        (Number(product.price) || 0) * (Number(product.stock) || 0);
+      return acc;
+    }, {})
+  ).sort((a, b) => b.inventoryValue - a.inventoryValue);
+
   return (
     <section className="admin-page">
       <div className="admin-page-header">
         <div>
           <h1 className="admin-page-title">Admin Dashboard</h1>
           <p className="admin-page-subtitle">
-            Monitor store performance, inventory health, and incoming customer
-            orders.
+            Live store performance, catalog inventory health, and customer order
+            fulfillment.
           </p>
         </div>
 
         <div className="admin-page-actions">
-          <Button
-            variant="secondary"
-            onClick={() => onNavigate('orders')}
-          >
+          <Button variant="secondary" onClick={() => onNavigate('orders')}>
             Manage Orders
           </Button>
-          <Button
-            variant="primary"
-            onClick={() => onNavigate('products')}
-          >
+          <Button variant="primary" onClick={() => onNavigate('products')}>
             + Manage Products
           </Button>
         </div>
@@ -70,7 +87,9 @@ function Dashboard({ products, orders, users, onNavigate }) {
         <article className="kpi-card kpi-card--highlight">
           <div className="kpi-card__top">
             <span className="kpi-card__label">Net Revenue</span>
-            <span className="kpi-card__trend">+14.2%</span>
+            <span className="kpi-card__trend">
+              Avg {formatCurrency(averageOrderValue)}
+            </span>
           </div>
           <div className="kpi-card__value">{formatCurrency(totalRevenue)}</div>
           <p className="kpi-card__foot">
@@ -112,7 +131,7 @@ function Dashboard({ products, orders, users, onNavigate }) {
         <article className="kpi-card">
           <div className="kpi-card__top">
             <span className="kpi-card__label">Customers</span>
-            <span className="kpi-card__trend">Active</span>
+            <span className="kpi-card__trend">Synced</span>
           </div>
           <div className="kpi-card__value">{customerCount}</div>
           <p className="kpi-card__foot">Registered storefront accounts</p>
@@ -126,7 +145,7 @@ function Dashboard({ products, orders, users, onNavigate }) {
             <div>
               <h2 className="admin-panel__title">Weekly Revenue Trend</h2>
               <p className="admin-panel__subtitle">
-                7-day storefront sales performance (sample overview)
+                7-day storefront sales performance
               </p>
             </div>
             <span className="status-badge status-badge--lime">
@@ -134,7 +153,11 @@ function Dashboard({ products, orders, users, onNavigate }) {
             </span>
           </div>
           <div className="admin-panel__body">
-            <div className="revenue-chart" role="img" aria-label="Weekly revenue bar chart">
+            <div
+              className="revenue-chart"
+              role="img"
+              aria-label="Weekly revenue bar chart"
+            >
               {weeklyRevenueSeries.map((entry) => {
                 const heightPct = Math.max(
                   14,
@@ -202,7 +225,7 @@ function Dashboard({ products, orders, users, onNavigate }) {
             <div>
               <h2 className="admin-panel__title">Recent Orders</h2>
               <p className="admin-panel__subtitle">
-                Latest customer checkouts requiring fulfillment
+                Click any order row to inspect details and update status
               </p>
             </div>
             <Button
@@ -226,7 +249,11 @@ function Dashboard({ products, orders, users, onNavigate }) {
               </thead>
               <tbody>
                 {recentOrders.map((order) => (
-                  <tr key={order.id}>
+                  <tr
+                    key={order.id}
+                    className="clickable-row"
+                    onClick={() => onOpenOrder(order.id)}
+                  >
                     <td className="num-cell">#{order.id}</td>
                     <td>
                       <div className="product-cell__name">
@@ -256,7 +283,7 @@ function Dashboard({ products, orders, users, onNavigate }) {
             <div>
               <h2 className="admin-panel__title">Inventory Alerts</h2>
               <p className="admin-panel__subtitle">
-                Items with 7 or fewer units remaining
+                Quick-restock items with 7 or fewer units
               </p>
             </div>
             <Button
@@ -264,7 +291,7 @@ function Dashboard({ products, orders, users, onNavigate }) {
               size="sm"
               onClick={() => onNavigate('products')}
             >
-              Restock →
+              All products →
             </Button>
           </div>
           <div className="admin-panel__body">
@@ -289,17 +316,54 @@ function Dashboard({ products, orders, users, onNavigate }) {
                       <div>
                         <div className="alert-item__name">{product.name}</div>
                         <div className="alert-item__meta">
-                          {product.category} • {product.sku}
+                          <span className={getStockBadgeClass(product.stock)}>
+                            {getStockStatus(product.stock)} ({product.stock})
+                          </span>
                         </div>
                       </div>
                     </div>
-                    <span className={getStockBadgeClass(product.stock)}>
-                      {getStockStatus(product.stock)} ({product.stock})
-                    </span>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => onQuickRestock(product, 10)}
+                    >
+                      +10 Stock
+                    </Button>
                   </div>
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Category Inventory Mix */}
+      <div className="admin-panel">
+        <div className="admin-panel__header">
+          <div>
+            <h2 className="admin-panel__title">Category Stock &amp; Valuation</h2>
+            <p className="admin-panel__subtitle">
+              Real-time breakdown across {categorySummary.length} storefront
+              categories
+            </p>
+          </div>
+        </div>
+        <div className="admin-panel__body">
+          <div className="category-mix-list">
+            {categorySummary.map((cat) => (
+              <div className="category-mix-row" key={cat.name}>
+                <div>
+                  <div className="category-mix-row__name">{cat.name}</div>
+                  <div className="category-mix-row__meta">
+                    {cat.count} product{cat.count !== 1 ? 's' : ''} • {cat.units}{' '}
+                    units in stock
+                  </div>
+                </div>
+                <div className="num-cell">
+                  {formatCurrency(cat.inventoryValue)}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
